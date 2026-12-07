@@ -24,6 +24,13 @@ func better(a, b entry) bool {
 	return a.key < b.key
 }
 
+func worse(a, b entry) bool {
+	if a.count != b.count {
+		return a.count < b.count
+	}
+	return a.key > b.key
+}
+
 func Run() {
 	ProcessIDsFromFile()
 }
@@ -45,6 +52,24 @@ func ProcessIds(ids []string) ([]int, error) {
 	}
 	fmt.Println("Frequency Map: ", keyMap)
 
+	found3 := findTop3(keyMap)
+
+	if len(found3) < 3 {
+		return nil, errors.New("need at least 3 distinct values")
+	}
+
+	result := make([]int, 0, 3)
+	for _, e := range found3 {
+		n, err := strconv.Atoi(e.key)
+		if err != nil {
+			return nil, fmt.Errorf("could not convert %q to int: %w", e.key, err)
+		}
+		result = append(result, n)
+	}
+	return result, nil
+}
+
+func findTop3(keyMap map[string]int) []entry {
 	// Single pass over the map, maintaining the top 3 in ranked order
 	top := make([]entry, 0, 3)
 	for k, c := range keyMap {
@@ -53,7 +78,7 @@ func ProcessIds(ids []string) ([]int, error) {
 		// Find where e belongs among the current leaders
 		pos := len(top)
 		for i, t := range top {
-			if better(e, t) {
+			if worse(e, t) {
 				pos = i
 				break
 			}
@@ -70,18 +95,5 @@ func ProcessIds(ids []string) ([]int, error) {
 			top = top[:3]
 		}
 	}
-
-	if len(top) < 3 {
-		return nil, errors.New("need at least 3 distinct values")
-	}
-
-	result := make([]int, 0, 3)
-	for _, e := range top {
-		n, err := strconv.Atoi(e.key)
-		if err != nil {
-			return nil, fmt.Errorf("could not convert %q to int: %w", e.key, err)
-		}
-		result = append(result, n)
-	}
-	return result, nil
+	return top
 }
