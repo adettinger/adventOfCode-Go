@@ -3,10 +3,10 @@ package main
 import (
 	"fmt"
 
-	day9 "github.com/adettinger/adventOfCode-Go/2025/day9"
+	day1_2026 "github.com/adettinger/adventOfCode-Go/2026/day1"
 )
 
 func main() {
 	fmt.Println("Running main...")
-	day9.V2()
+	day1_2026.Run()
 }
