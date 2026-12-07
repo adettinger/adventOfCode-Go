@@ -94,3 +94,21 @@ func SortIntsAsc(a, b int) (int, int) {
 	}
 	return b, a
 }
+
+func CreateFrequencyMapFromSlice[K comparable](input []K) map[K]int {
+	freq := make(map[K]int)
+	for _, val := range input {
+		freq[val]++
+	}
+
+	return freq
+}
+
+func CreateFrequencyMapFromString(input string) map[rune]int {
+	freq := make(map[rune]int)
+	for _, val := range input {
+		freq[val]++
+	}
+
+	return freq
+}
