@@ -33,6 +33,27 @@ func CountSquares(lines []string) (int, error) {
 
 func isTopLeft(lines []string, i int, j int) int {
 	count := 0
+
+	// Loop through possible top right (>i, >=j)
+	for x := i + 1; x < len(lines[j]); x++ {
+		for y := j; y < len(lines); y++ {
+			if lines[y][x] == '#' {
+				hor_dist := x - i
+				ver_dist := y - j
+				if j+ver_dist+hor_dist < len(lines) && i-ver_dist >= 0 &&
+					lines[j+ver_dist+hor_dist][i+hor_dist-ver_dist] == '#' &&
+					lines[j+hor_dist][i-ver_dist] == '#' {
+					count++
+				}
+			}
+		}
+	}
+
+	return count
+}
+
+func isTopLeftOrthoganal(lines []string, i int, j int) int {
+	count := 0
 	for x := i + 1; x < len(lines[j]); x++ {
 		if lines[j][x] == '#' { //top right
 			dist := x - i
