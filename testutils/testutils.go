@@ -42,3 +42,11 @@ func AssertBool(t testing.TB, got, want bool) {
 		t.Errorf("Got: %t, Want %t", got, want)
 	}
 }
+
+func AssertBytes(t testing.TB, got, want byte) {
+	t.Helper()
+
+	if got != want {
+		t.Errorf("Got: %c, Want %c", got, want)
+	}
+}
