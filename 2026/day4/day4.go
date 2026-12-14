@@ -3,6 +3,7 @@ package day4_2026
 import (
 	"bytes"
 	"fmt"
+	"strings"
 
 	utils "github.com/adettinger/adventOfCode-Go/utils"
 )
@@ -11,12 +12,7 @@ const fileName = "2026/day4/input.txt"
 
 func Run() {
 	lines := utils.ReadFileToSlice(fileName)
-	total := 0
-	for i, val := range lines {
-		fmt.Println("Processing line ", i)
-		total += processLine(val)
-	}
-	fmt.Println("Total: ", total)
+	fmt.Println("Total: ", processLine(strings.Join(lines, "")))
 }
 
 // Assuming all ascii characters as input
@@ -26,6 +22,7 @@ func processLine(line string) int {
 	for minLen < len(line) {
 		key := bytes.Repeat([]byte("?"), minLen)
 		workingKey := true
+		fmt.Println("Testing length: ", minLen)
 		for i := 0; i < len(line); i++ {
 			if line[i] == '?' {
 				continue
