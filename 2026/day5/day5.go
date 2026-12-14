@@ -6,6 +6,9 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
+
+	"github.com/adettinger/adventOfCode-Go/utils"
 )
 
 const fileName = "2026/day5/input.txt"
@@ -18,8 +21,44 @@ var replaceConstantB byte
 
 var foundVals map[int]int = map[int]int{}
 
-func TestAllButtons() {
-	walk(1, 0)
+func Run() {
+	input := utils.ReadFileToSlice(fileName)[0]
+
+	buttons := ParseInput(input)
+	TestAllButtons(buttons)
+}
+
+func ParseInput(input string) []func(int) int {
+	cleaned := strings.NewReplacer("[", "", "]", "").Replace(input)
+	parts := strings.Split(cleaned, " ")
+	fmt.Printf("Found parts: %v\n", parts)
+
+	buttons := make([]func(int) int, len(parts))
+	for i, val := range parts {
+		switch {
+		case val == "oct":
+			buttons[i] = oct
+		case val == "bksp":
+			buttons[i] = bksp
+		case strings.Contains(val, "->"):
+			pieces := strings.Split(val, "->")
+			buttons[i] = makeReplace([]byte(pieces[0])[0], []byte(pieces[1])[0])
+		case strings.Contains(val, "*"):
+			parsed, _ := strconv.Atoi(strings.TrimPrefix(val, "*"))
+			buttons[i] = makeMultiply(parsed)
+		case strings.Contains(val, "/"):
+			parsed, _ := strconv.Atoi(strings.TrimPrefix(val, "/"))
+			buttons[i] = makeDivide(parsed)
+		default:
+			parsed, _ := strconv.Atoi(val)
+			buttons[i] = makeAppend(parsed)
+		}
+	}
+	return buttons
+}
+
+func TestAllButtons(buttons []func(int) int) int {
+	walk(buttons, 1, 0)
 
 	keys := slices.Sorted(maps.Keys(foundVals))
 	fmt.Printf("keys: %v\n", keys)
@@ -29,21 +68,19 @@ func TestAllButtons() {
 		total += val
 	}
 	fmt.Println("Total: ", total)
+	return total
 }
 
-func walk(depth int, val int) {
+func walk(buttons []func(int) int, depth int, val int) {
 	maxDepth := 3
 	if depth > maxDepth {
 		return
 	}
-	steps := []func(int) int{
-		append, multiply, divide, replace, oct, bksp,
-	}
 
-	for _, fn := range steps {
+	for _, fn := range buttons {
 		newVal := fn(val)
 		foundVals[newVal]++
-		walk(depth+1, newVal)
+		walk(buttons, depth+1, newVal)
 	}
 
 }
@@ -72,16 +109,49 @@ func SetConstants(input []int) error {
 	return nil
 }
 
+func makeAppend(toAppend int) func(int) int {
+	return func(input int) int {
+		return (input * 10) + toAppend
+	}
+}
+
 func append(input int) int {
 	return (input * 10) + appendConstant
+}
+
+func makeMultiply(toMultiply int) func(int) int {
+	return func(input int) int {
+		return input * toMultiply
+	}
 }
 
 func multiply(input int) int {
 	return input * multiplyConstant
 }
 
+func makeDivide(toDivide int) func(int) int {
+	return func(input int) int {
+		return input / toDivide
+	}
+}
+
 func divide(input int) int {
 	return input / divideConstant
+}
+
+func makeReplace(toReplaceA byte, toReplaceB byte) func(int) int {
+	return func(input int) int {
+		asBytes := []byte(strconv.Itoa(input))
+
+		for i, val := range asBytes {
+			if val == toReplaceA {
+				asBytes[i] = toReplaceB
+			}
+		}
+
+		output, _ := strconv.Atoi(string(asBytes))
+		return output
+	}
 }
 
 func replace(input int) int {

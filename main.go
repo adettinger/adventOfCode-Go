@@ -9,6 +9,5 @@ import (
 func main() {
 	fmt.Println("Running main...")
 
-	day5_2026.SetConstants([]int{9, 9, 2, 1, 9})
-	day5_2026.TestAllButtons()
+	day5_2026.Run()
 }
