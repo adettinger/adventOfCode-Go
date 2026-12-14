@@ -12,7 +12,7 @@ var testingConsts []int = []int{9, 9, 2, 1, 9}
 func TestRun(t *testing.T) {
 	buttons := ParseInput("[9] [*9] [/2] [1->9] [oct] [bksp]")
 	output := TestAllButtons(buttons)
-	testutils.AssertInts(t, output, 4268)
+	testutils.AssertInts(t, output, 35332647)
 }
 
 func setTestConstants() {

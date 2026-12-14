@@ -58,7 +58,7 @@ func ParseInput(input string) []func(int) int {
 }
 
 func TestAllButtons(buttons []func(int) int) int {
-	walk(buttons, 1, 0)
+	walk(buttons, 0)
 
 	keys := slices.Sorted(maps.Keys(foundVals))
 	fmt.Printf("keys: %v\n", keys)
@@ -71,16 +71,19 @@ func TestAllButtons(buttons []func(int) int) int {
 	return total
 }
 
-func walk(buttons []func(int) int, depth int, val int) {
-	maxDepth := 3
-	if depth > maxDepth {
+func walk(buttons []func(int) int, val int) {
+	if val > 9999 {
 		return
 	}
 
 	for _, fn := range buttons {
 		newVal := fn(val)
+
+		if foundVals[newVal] > 0 || newVal > 9999 {
+			continue
+		}
 		foundVals[newVal]++
-		walk(buttons, depth+1, newVal)
+		walk(buttons, newVal)
 	}
 
 }
